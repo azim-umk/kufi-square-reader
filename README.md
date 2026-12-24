@@ -24,10 +24,22 @@ A reliable reading should follow an image-analysis pipeline similar to tradition
 
 Square Kufic differs from standard scanned-document OCR: text may be mirrored, rotated, or folded into a continuous geometric pattern. Segmentation must therefore remain evidence-based rather than assuming a conventional text line.
 
+Square Kufic may also be deliberately filled to eliminate empty space. The design can use letter strokes, extensions, and repeated geometric bricks as visual infill. These elements may resemble letters or create false letter-like shapes, but they may not correspond to a separate character. A reader should distinguish:
+
+- **Likely text strokes** — strokes that form repeatable Arabic letter structures or connections.
+- **Decorative infill** — geometry that completes the composition or balance.
+- **Ambiguous strokes** — elements that may serve both roles and cannot be assigned reliably.
+
+Do not treat every rectangular gap, repeated segment, or filled block as a hidden letter. Do not report a complete word if the missing letters exist only as designed white-space or infill.
+
 ## Reliability Principles
 
 - Prefer visible strokes over expected phrases.
 - Preserve ambiguity instead of filling gaps.
+- Do not invent letters or words to complete a balanced geometric composition; square Kufic infill is not necessarily text.
+- Distinguish text strokes from decorative infill and report ambiguous strokes as ambiguous.
+- Repeated, filled, or connected shapes may look like a conventional letter but can be construction or spacing rather than an independent letter.
+- A reading can be deliberately incomplete. `[غير واضح]` is preferable to converting visual filler into assumed text.
 - Do not infer a religious or commonly repeated phrase because the image contains Allah or resembles a known inscription.
 - Give primary weight to traced strokes and letter connections; use surrounding text only as secondary context.
 - Mark portions as `[غير واضح]` when letter boundaries cannot be established, even if a likely phrase was supplied.
@@ -73,6 +85,10 @@ When a user provides an image:
 12. Common Islamic phrases, names, or invocations must not be preferred merely
     because they are plausible or familiar. Report `[غير واضح]` when the form
     does not establish the phrase.
+13. Separate readable letter strokes from deliberate geometric infill. Repeatable
+    shapes, filled blocks, and continuous connections may complete the artwork
+    rather than represent additional letters. Do not assign them as text solely
+    to eliminate white space.
 
 Keep the response focused on the transcription and its uncertainties.
 Do not claim certainty based only on what a phrase is expected to say.
@@ -111,6 +127,7 @@ Reading notes:
 - The name appears to be presented with square Kufic in a logo.
 - A Latin name beside the logo is context only, not a substitute for tracing the design.
 - Letter boundaries and uncertain strokes should be marked rather than guessed.
+- Filled and repeated strokes may be geometric infill and are not automatically separate letters.
 
 Alternatives:
 - [غير واضح]: if the square-Kufic strokes cannot be separated with enough confidence.

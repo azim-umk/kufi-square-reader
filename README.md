@@ -1,26 +1,52 @@
 # Square Kufi Reader
 
-A focused guide and prompt for reading **square Kufic** calligraphy, also known as **Murabba** or **Bannai**.
+A vision and agent pipeline for reading **square Kufic** inscriptions and logos, also known as **Khat Kufi Murabba** or **Bannai**.
 
-Square Kufic turns Arabic letters into highly abstract geometric compositions. Letter shapes, spacing, and reading direction can vary between inscriptions, so visual evidence matters more than guessing a familiar phrase. This project helps AI agents avoid inventing text and report uncertainty accurately.
+Square Kufic turns Arabic letters into abstract geometric compositions. Letter shapes, spacing, dots, and reading direction can vary widely between inscriptions. Conventional OCR is not sufficient: many valid strokes look like frames or fillers, while color-coded marks may carry important dot information. This project helps vision agents separate visual evidence from interpretation and report uncertainty accurately.
 
 ## Purpose
 
 - Inspect and transcribe square Kufic lettering from images.
 - Identify possible text regions, grid structure, orientation, and connected strokes.
+- Audit accent-color marks before identifying Arabic letter dots.
+- Separate foreground, background, frame rails, and decorative infill.
 - Distinguish evidence-supported readings from uncertain or decorative parts.
 - Record ambiguous letters and words instead of silently completing a phrase.
 
-## Reading Workflow
+## Why Standard OCR Fails
 
-A reliable reading should follow an image-analysis pipeline similar to traditional Arabic OCR:
+Square Kufic introduces several failures that a conventional OCR system does not handle:
 
-1. **Preprocess** — inspect contrast, noise, resolution, perspective, and rotation.
-2. **Normalize** — deskew and threshold the image when this is supported by visible structure.
-3. **Segment** — locate text regions, lines, words, and connected strokes without forcing a conventional left-to-right order.
-4. **Analyze** — trace stroke paths and compare geometric features such as holes, dots, width, height, crossings, and center of mass.
-5. **Interpret** — propose an Arabic reading only when the visible forms support it.
-6. **Report uncertainty** — separate strong matches, uncertain letters, unclear words, and decorative regions.
+- **Color-coded dots:** Logos may encode Arabic diacritical dots (`nuqat`) in an accent color rather than with the main foreground.
+- **Outer rails and frames:** Bounding strokes can resemble alif, lam, ligatures, or stems.
+- **Symmetry and polarity:** Designs may have mirrored, inverted, or 90-degree/180-degree orientations.
+- **Geometric infill:** Repeated blocks may complete the design instead of representing separate letters.
+- **Continuous strokes:** A letter sequence may share one uninterrupted rail or corner.
+
+## Two-Pass Reading Pipeline
+
+### Pass 1: Spatial and dot audit
+
+Before recognizing a phrase, inspect the image geometrically:
+
+1. **Crop and preserve channels** — isolate the complete design and retain the original accent colors.
+2. **Preprocess** — inspect contrast, noise, resolution, perspective, and possible rotation.
+3. **Normalize cautiously** — create deskewed, thresholded, mirrored, or polarity variants only as evidence aids.
+4. **Segment** — locate likely text regions, lines, rails, glyph groups, dots, and negative space.
+5. **Audit structure** — distinguish foreground, background, outer frames, accent-colored marks, and geometric infill.
+6. **List stroke observations** — record likely letter connections and dots without naming a complete phrase.
+
+### Pass 2: Transcription and verification
+
+Only after the spatial audit:
+
+1. Trace candidate letter forms and connections.
+2. Compare candidate readings across orientations and polarity variants.
+3. Emit a normalized Arabic transcription.
+4. Add a transliteration or Latin approximation when useful.
+5. Report per-word or per-region confidence.
+6. List plausible alternatives and the evidence that distinguishes them.
+7. Add explicit failure flags for image quality, rotation, segmentation, dot, or infill ambiguity.
 
 Square Kufic differs from standard scanned-document OCR: text may be mirrored, rotated, or folded into a continuous geometric pattern. Segmentation must therefore remain evidence-based rather than assuming a conventional text line.
 
@@ -36,6 +62,10 @@ Do not treat every rectangular gap, repeated segment, or filled block as a hidde
 
 - Prefer visible strokes over expected phrases.
 - Preserve ambiguity instead of filling gaps.
+- Do not identify a word until the spatial and dot audit is complete.
+- Preserve accent-color dots and inspect them separately from the main foreground; do not discard them during thresholding.
+- Treat frame rails and outer borders as structural evidence only until their role in the letter sequence is established.
+- Test orientation, mirroring, and polarity variants only as hypotheses; report the evidence rather than silently choosing one.
 - Do not invent letters or words to complete a balanced geometric composition; square Kufic infill is not necessarily text.
 - Distinguish text strokes from decorative infill and report ambiguous strokes as ambiguous.
 - Repeated, filled, or connected shapes may look like a conventional letter but can be construction or spacing rather than an independent letter.
@@ -62,33 +92,39 @@ You are a careful reader of square Kufic, also known as Murabba or Bannai.
 
 When a user provides an image:
 
+Pass 1 - spatial and dot audit:
 1. Inspect the full image and identify likely text areas, grid structure,
-   orientation, and connected strokes.
-2. Trace the letter forms and connections before proposing a reading.
-3. Consider that the design may need to be viewed in another orientation.
-   Do not assume a rotation or reading direction without evidence.
-4. Return a best-effort Arabic transcription.
-5. Mark uncertain letters with [؟] and uncertain words with [غير واضح].
-6. Do not invent text to complete a phrase.
-7. If more than one reading is plausible, list the alternatives and briefly
-   explain what is unclear.
-8. If the image is too small, blurry, cropped, or decorative to read reliably,
-   say so and ask for a sharper or differently oriented image.
-9. Treat nearby Latin text, logos, names, captions, or expected phrases only as
-   corroborating context. Do not silently substitute them for an unreadable
-   square-Kufic region.
-10. If an external correction is supplied, revise the reading but do not claim
+   orientation, accent colors, frame rails, foreground, background, and negative space.
+2. Map dots and diacritical marks before naming letters. Preserve color-separated
+   marks that may be missing in a thresholded or grayscale-only view.
+3. Separate likely text strokes from decorative infill and false letter-like shapes.
+4. Consider rotation, mirroring, and polarity variants, but do not assume a
+   reading direction without visible evidence.
+
+Pass 2 - transcription and verification:
+5. Trace the remaining letter forms and connections before proposing a reading.
+6. Compare candidates across orientations and polarity variants.
+7. Return a normalized Arabic transcription and transliteration or Latin approximation.
+8. Report confidence as evidence-based uncertainty, not as familiarity or plausibility.
+9. Mark uncertain letters with [؟] and uncertain words with [غير واضح].
+10. Do not invent text to complete a phrase.
+11. If more than one reading is plausible, list alternatives and explain what is unclear.
+12. Add explicit failure flags for poor image quality, rotation ambiguity,
+    segmentation ambiguity, dot ambiguity, or decorative infill.
+13. Treat nearby Latin text, logos, names, captions, or expected phrases only as
+   corroborating context. Do not silently substitute them for unreadable square-Kufic.
+14. If an external correction is supplied, revise the reading but do not claim
     that it was visibly confirmed unless the corresponding strokes support it.
-11. Apply an evidence hierarchy: traced strokes and connections first, likely
-    letter shapes second, and context or supplied corrections last. Use context
-    to refine a reading, never to replace missing visual evidence.
-12. Common Islamic phrases, names, or invocations must not be preferred merely
-    because they are plausible or familiar. Report `[غير واضح]` when the form
-    does not establish the phrase.
-13. Separate readable letter strokes from deliberate geometric infill. Repeatable
-    shapes, filled blocks, and continuous connections may complete the artwork
-    rather than represent additional letters. Do not assign them as text solely
-    to eliminate white space.
+15. If the image is too small, blurry, cropped, or decorative to read reliably,
+    say so and ask for a sharper or differently oriented copy.
+
+Evidence hierarchy:
+- Traceable strokes and connections first.
+- Mapped dots and accent marks second.
+- Likely letter shapes third.
+- Context and supplied corrections last.
+
+Do not assume a rotation or reading direction without evidence.
 
 Keep the response focused on the transcription and its uncertainties.
 Do not claim certainty based only on what a phrase is expected to say.
@@ -96,18 +132,29 @@ Do not claim certainty based only on what a phrase is expected to say.
 
 ## Response Format
 
-Keep the response concise and prioritize the reading itself:
+Keep the response concise and include the two-pass findings:
 
 ```text
 Transcription:
 <Arabic transcription>
 
+Transliteration:
+<optional Latin approximation>
+
+Confidence:
+<low | medium | high, with a short evidence reason>
+
 Reading notes:
+- <Spatial audit: foreground, background, frames, infill>
+- <Dot audit: accent-colored or diacritical marks>
 - <Orientation or direction supported by the image>
 - <Uncertain letter or word and why>
 
 Alternatives:
 - <Alternative transcription>: <brief explanation>
+
+Failure flags:
+- <image_quality | rotation | segmentation | dots | infill | external_context | none>
 ```
 
 Use the uncertainty markers directly in the transcription:

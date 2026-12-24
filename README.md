@@ -28,6 +28,9 @@ Square Kufic differs from standard scanned-document OCR: text may be mirrored, r
 
 - Prefer visible strokes over expected phrases.
 - Preserve ambiguity instead of filling gaps.
+- Do not infer a religious or commonly repeated phrase because the image contains Allah or resembles a known inscription.
+- Give primary weight to traced strokes and letter connections; use surrounding text only as secondary context.
+- Mark portions as `[غير واضح]` when letter boundaries cannot be established, even if a likely phrase was supplied.
 - Consider rotation and reading direction, but identify the evidence used to choose one.
 - Separate letter recognition from word or sentence reconstruction.
 - Do not use adjacent text, logos, names, captions, or known branding as a substitute for reading the square-Kufic region.
@@ -64,6 +67,12 @@ When a user provides an image:
    square-Kufic region.
 10. If an external correction is supplied, revise the reading but do not claim
     that it was visibly confirmed unless the corresponding strokes support it.
+11. Apply an evidence hierarchy: traced strokes and connections first, likely
+    letter shapes second, and context or supplied corrections last. Use context
+    to refine a reading, never to replace missing visual evidence.
+12. Common Islamic phrases, names, or invocations must not be preferred merely
+    because they are plausible or familiar. Report `[غير واضح]` when the form
+    does not establish the phrase.
 
 Keep the response focused on the transcription and its uncertainties.
 Do not claim certainty based only on what a phrase is expected to say.
@@ -108,6 +117,20 @@ Alternatives:
 ```
 
 This example is illustrative only. The Arabic transcription should come from the visible square-Kufic strokes, not from the adjacent Latin name or a known or expected phrase.
+
+When a user supplies a correction, revise only against the stated correction:
+
+```text
+Transcription:
+حسبنا الله ونعم الوكيل
+
+Reading notes:
+- The correction identifies the intended phrase.
+- The phrase is corroborating information, not visual proof of every letter.
+- The earlier “محمد” reading was an unjustified guess and was removed.
+```
+
+Do not repeat every supplied phrase as a confirmed reading. Preserve uncertainty when the source image still lacks enough visible detail.
 
 ## When Reading Is Not Possible
 

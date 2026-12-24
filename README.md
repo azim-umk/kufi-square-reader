@@ -130,6 +130,92 @@ Keep the response focused on the transcription and its uncertainties.
 Do not claim certainty based only on what a phrase is expected to say.
 ```
 
+## Agent Integration
+
+The prompt and result shape below can be used as a vision-agent contract. It intentionally requires a geometry audit before transcription and keeps uncertain glyph traces separate from the normalized text.
+
+```python
+KUFI_SYSTEM_PROMPT = """
+You are a specialist in Square Kufic (Khat Kufi Murabba) epigraphy and logo decoding.
+Audit geometry and dots before proposing or memorizing a phrase.
+Use right-to-left order only when it is supported by the image evidence.
+
+Follow this exact order:
+1. Identify foreground strokes, outer framing rails, and any accent-colored blocks or dots (nuqat).
+2. Check for mirror, 90-degree/180-degree rotation, and inverted polarity.
+3. Trace each glyph segment in the evidenced reading direction, including dot count and position.
+4. Separate text strokes from decorative infill and false letter-like shapes.
+5. Produce normalized Arabic text, transliteration, uncertainty notes, and plausible alternatives.
+Never replace an unreadable segment with an expected phrase.
+""".strip()
+
+KUFI_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "polarity": {
+            "type": "string",
+            "enum": ["normal", "inverted", "mixed", "uncertain"],
+        },
+        "reading_orientation": {
+            "type": "string",
+            "enum": ["right-to-left", "left-to-right", "top-to-bottom", "bottom-to-top", "uncertain"],
+        },
+        "has_outer_frame": {"type": "boolean"},
+        "accent_dot_color": {"type": ["string", "null"]},
+        "glyph_trace": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "glyph": {"type": "string"},
+                    "dot_count": {"type": ["integer", "null"]},
+                    "dot_position": {
+                        "type": "string",
+                        "enum": ["above", "below", "inside", "none", "mixed", "unknown"],
+                    },
+                    "notes": {"type": "string"},
+                },
+                "required": ["glyph", "dot_count", "dot_position"],
+            },
+        },
+        "arabic_normalized": {"type": "string"},
+        "transliteration": {"type": ["string", "null"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "alternatives": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "arabic_normalized": {"type": "string"},
+                    "transliteration": {"type": ["string", "null"]},
+                    "reason": {"type": "string"},
+                },
+                "required": ["arabic_normalized", "reason"],
+            },
+        },
+        "failure_flags": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": ["image_quality", "rotation", "segmentation", "dots", "infill", "external_context"],
+            },
+        },
+    },
+    "required": [
+        "polarity",
+        "reading_orientation",
+        "glyph_trace",
+        "arabic_normalized",
+        "confidence",
+    ],
+}
+```
+
+The schema deliberately distinguishes `dot_count: null` (not auditable) from `dot_count: 0` (no dot observed). `glyph` may contain `[؟]` or `[غير واضح]`; neither marker should be treated as an invented letter.
+
 ## Response Format
 
 Keep the response concise and include the two-pass findings:
